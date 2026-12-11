@@ -1,327 +1,576 @@
-import os, sys, textwrap
+"""Generates the pixel-gallery SVG assets for the profile README.
+
+Run:  python build_assets.py      (writes ./assets/*.svg)
+Palette: #252525 panel, #E8E8C6 ink, #474744 surface. Accents only inside pixel art.
+"""
+import os
+import random
 from xml.sax.saxutils import escape as esc
 
-DEBUG = len(sys.argv) > 1 and sys.argv[1] == "debug"
-OUT = "/home/claude/riyahref/assets" if not DEBUG else "/home/claude/riyahref/debug"
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "assets")
 os.makedirs(OUT, exist_ok=True)
 
-# Catppuccin Mocha
-BASE, MANTLE, SURF0, SURF1 = "#1e1e2e", "#181825", "#313244", "#45475a"
-TEXT, SUB, OVER = "#cdd6f4", "#bac2de", "#6c7086"
-MAUVE, PINK, RED, PEACH, YELLOW = "#cba6f7", "#f5c2e7", "#f38ba8", "#fab387", "#f9e2af"
-GREEN, TEAL, BLUE, LAV = "#a6e3a1", "#94e2d5", "#89b4fa", "#b4befe"
-FONT = "'JetBrains Mono','Fira Code',Consolas,'SF Mono','Courier New',monospace"
+BG, INK, SURF, DIM = "#252525", "#E8E8C6", "#474744", "#B4B49C"
+DEEP = "#1D1D1C"
+AMBER, TEAL, ROSE = "#E0A84F", "#6FC2B4", "#D27A6C"
+FONT = "'JetBrains Mono','Space Mono','Fira Code',Consolas,'Courier New',monospace"
 W = 880
 
+# ---------------------------------------------------------------- pixel font 5x7
+G = {
+    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
+    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "I": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
+    "J": ["..###", "...#.", "...#.", "...#.", "#..#.", "#..#.", ".##.."],
+    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+    "N": ["#...#", "#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#"],
+    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+    "Q": [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
+    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "#.#.#", ".#.#."],
+    "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+    "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
+    "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+    "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+    "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
+    "3": ["#####", "...#.", "..#..", "...#.", "....#", "#...#", ".###."],
+    "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
+    "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+    "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
+    "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
+    "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+    "9": [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
+    "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."],
+    "/": ["....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."],
+    ".": [".....", ".....", ".....", ".....", ".....", ".....", "..#.."],
+    "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
+    "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
+    "<": ["...#.", "..#..", ".#...", "#....", ".#...", "..#..", "...#."],
+    ">": [".#...", "..#..", "...#.", "....#", "...#.", "..#..", ".#..."],
+    " ": ["....."] * 7,
+}
 
-def svg(w, h, body, defs=""):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'font-family="{FONT}">\n<defs>{defs}</defs>\n{body}\n</svg>\n')
+
+def runs(bitmap):
+    """Yield (col, row, length) horizontal runs of '#'."""
+    for r, line in enumerate(bitmap):
+        c = 0
+        while c < len(line):
+            if line[c] == "#":
+                s = c
+                while c < len(line) and line[c] == "#":
+                    c += 1
+                yield s, r, c - s
+            else:
+                c += 1
 
 
-def typed(uid, x, y, segs, size, cw, s, per, cycle, cursor=None):
-    """Typewriter reveal of coloured segments. segs=[(text,color,bold?)]. Returns (defs, body)."""
-    n = sum(len(t[0]) for t in segs)
-    spans = "".join(
-        f'<tspan fill="{c}"{" font-weight=\"700\"" if (len(t) > 2 and t[2]) else ""}>{esc(txt)}</tspan>'
-        for t in segs for txt, c in [(t[0], t[1])]
+def sprite(bitmap, x, y, s, fill, attrs="", inner=""):
+    rects = "".join(
+        f'<rect x="{x + c * s:g}" y="{y + r * s:g}" width="{n * s:g}" height="{s:g}"/>'
+        for c, r, n in runs(bitmap)
     )
-    text = (f'<text x="{x}" y="{y}" font-size="{size}" xml:space="preserve" style="white-space:pre" '
-            f'clip-path="url(#{uid})">{spans}</text>')
-    ch, cy = size * 1.5, y - size
-    if DEBUG:
-        defs = f'<clipPath id="{uid}"><rect x="{x-2}" y="{cy}" width="900" height="{ch}"/></clipPath>'
-        return defs, text
-    times = [0] + [s + per * k / n for k in range(1, n + 1)] + [0.94, 1]
-    widths = [0] + [(k * cw if k < n else 900) for k in range(1, n + 1)] + [0, 0]
-    kt = ";".join(f"{t:.4f}" for t in times)
-    vals = ";".join(f"{v:.1f}" for v in widths)
-    defs = (f'<clipPath id="{uid}"><rect x="{x-2}" y="{cy}" width="0" height="{ch}">'
-            f'<animate attributeName="width" dur="{cycle}s" repeatCount="indefinite" calcMode="discrete" '
-            f'keyTimes="{kt}" values="{vals}"/></rect></clipPath>')
-    body = text
-    if cursor:
-        xs = ";".join(f"{x + k * cw:.1f}" for k in range(0, n + 1))
-        xs = ";".join([f"{x:.1f}"] + [f"{x + k * cw:.1f}" for k in range(1, n + 1)] + [f"{x:.1f}", f"{x:.1f}"])
-        body += (f'<rect y="{cy+2}" width="{cw*0.8:.1f}" height="{size*1.25:.1f}" fill="{cursor}">'
-                 f'<animate attributeName="x" dur="{cycle}s" repeatCount="indefinite" calcMode="discrete" '
-                 f'keyTimes="{kt}" values="{xs}"/>'
-                 f'<animate attributeName="opacity" dur="0.9s" repeatCount="indefinite" calcMode="discrete" '
-                 f'keyTimes="0;0.5;1" values="1;0;1"/></rect>')
-    return defs, body
+    return f'<g fill="{fill}" shape-rendering="crispEdges" {attrs}>{inner}{rects}</g>'
 
 
-def glow_stroke(color_a, color_b, dur=6, begin=0):
-    if DEBUG:
-        return ""
-    return (f'<animate attributeName="stroke" values="{color_a};{color_b};{color_a}" dur="{dur}s" '
-            f'begin="{begin}s" repeatCount="indefinite"/>')
+def pw(text, s):
+    """Pixel-text width."""
+    return (len(text) * 6 - 1) * s
 
 
-# ------------------------------------------------------------------ HEADER
-def header():
-    H, cycle = 350, 14
-    defs, body = "", ""
-    body += f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BASE}" stroke="{MAUVE}" stroke-width="1.5">{glow_stroke(MAUVE, BLUE, 6)}</rect>'
-    body += f'<path d="M1 15 a14 14 0 0 1 14 -14 h{W-30} a14 14 0 0 1 14 14 v21 h-{W-2} z" fill="{MANTLE}"/>'
-    for i, c in enumerate([RED, YELLOW, GREEN]):
-        body += f'<circle cx="{26+i*20}" cy="19" r="6" fill="{c}"/>'
-    body += f'<text x="{W/2}" y="23" text-anchor="middle" font-size="12" fill="{OVER}">riya@portfolio: ~/readme</text>'
-    # tabs
-    body += f'<rect x="1" y="36" width="{W-2}" height="30" fill="{MANTLE}"/>'
-    body += f'<rect x="1" y="36" width="130" height="30" fill="{BASE}"/><rect x="1" y="36" width="130" height="2" fill="{MAUVE}"/>'
-    body += f'<text x="16" y="56" font-size="12.5" fill="{TEXT}"><tspan fill="{BLUE}">TS</tspan>  about.ts</text>'
-    body += f'<text x="150" y="56" font-size="12.5" fill="{OVER}">README.md</text>'
-    body += f'<text x="262" y="56" font-size="12.5" fill="{OVER}">projects.json</text>'
-    # editor
-    lines = [
-        [("// hey, i'm Riya Panjwani", OVER)],
-        [("const ", MAUVE), ("riya", TEXT), (" = {", SUB)],
-        [("  role", BLUE), (": ", SUB), ('"AI/ML + Full-Stack Engineer"', GREEN), (",", SUB)],
-        [("  stack", BLUE), (": [", SUB), ('"Python"', GREEN), (", ", SUB), ('"TypeScript"', GREEN), (", ", SUB),
-         ('"React"', GREEN), (", ", SUB), ('"Node.js"', GREEN), ("],", SUB)],
-        [("  building", BLUE), (": ", SUB), ('"AI that actually ships"', GREEN), (",", SUB)],
-        [("  learning", BLUE), (": [", SUB), ('"MLOps"', GREEN), (", ", SUB), ('"System Design"', GREEN), ("],", SUB)],
-        [("  openToWork", BLUE), (": ", SUB), ("true", PEACH), (",", SUB)],
-        [("};", SUB)],
-        [("$ ", GREEN), ("npm run ship-it", TEXT)],
-    ]
-    y0, lh = 98, 26
-    for i, segs in enumerate(lines):
-        y = y0 + i * lh
-        body += f'<text x="40" y="{y}" font-size="13" text-anchor="end" fill="{SURF1}">{i+1}</text>'
-        d, b = typed(f"hc{i}", 60, y, segs, 14, 8.4, 0.03 + i * 0.05, 0.045, cycle,
-                     cursor=MAUVE if i == len(lines) - 1 else None)
-        defs += d; body += b
-    # terminal panel
-    px, py, pw, ph = 548, 80, 316, 232
-    body += f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="10" fill="{MANTLE}" stroke="{SURF0}"/>'
-    body += f'<text x="{px+14}" y="{py+22}" font-size="11" fill="{OVER}" letter-spacing="1.5">TERMINAL</text>'
-    body += f'<line x1="{px}" y1="{py+32}" x2="{px+pw}" y2="{py+32}" stroke="{SURF0}"/>'
-    term = [
-        [("$ ", GREEN), ("whoami", TEXT)],
-        [("riya-panjwani", MAUVE)],
-        [("$ ", GREEN), ("cat status.log", TEXT)],
-        [("[ok] ", GREEN), ("mern.stack ......... ", SUB), ("loaded", TEAL)],
-        [("[ok] ", GREEN), ("ml.models .......... ", SUB), ("training", PEACH)],
-        [("[..] ", YELLOW), ("coffee ............ ", SUB), ("brewing", YELLOW)],
-        [("[ok] ", GREEN), ("curiosity ......... ", SUB), ("100%", PINK)],
-    ]
-    for j, segs in enumerate(term):
-        y = py + 58 + j * 25
-        d, b = typed(f"ht{j}", px + 14, y, segs, 12.5, 7.5, 0.48 + j * 0.06, 0.05, cycle)
-        defs += d; body += b
-    # status bar
-    body += f'<path d="M1 {H-24} h{W-2} v10 a14 14 0 0 1 -14 14 h-{W-30} a14 14 0 0 1 -14 -14 z" fill="{MAUVE}"/>'
-    body += f'<text x="16" y="{H-8}" font-size="11.5" font-weight="700" fill="{BASE}">main*   0 errors   0 warnings</text>'
-    body += f'<text x="{W-16}" y="{H-8}" font-size="11.5" font-weight="700" text-anchor="end" fill="{BASE}">TypeScript   UTF-8   Ln 9, Col 1</text>'
-    return svg(W, H, body, defs)
+def ptext(text, x, y, s, fill, attrs=""):
+    out = []
+    for i, ch in enumerate(text.upper()):
+        out.append(sprite(G[ch], x + i * 6 * s, y, s, fill))
+    return f'<g {attrs}>{"".join(out)}</g>'
 
 
-# ------------------------------------------------------------------ SECTION TITLES
-def section(cmd, note):
-    H, cycle = 52, 9
-    prompt = [("riya", GREEN, True), ("@github", GREEN, True), (":", TEXT), ("~", BLUE, True), ("$ ", TEXT)]
-    plen = sum(len(p[0]) for p in prompt)
-    body = f'<text x="8" y="30" font-size="16" xml:space="preserve" style="white-space:pre">' + "".join(
-        f'<tspan fill="{p[1]}"{" font-weight=\"700\"" if len(p) > 2 else ""}>{esc(p[0])}</tspan>' for p in prompt) + "</text>"
-    d, b = typed("c", 8 + plen * 9.6, 30, [(cmd, TEXT, True)], 16, 9.6, 0.04, 0.16, cycle, cursor=MAUVE)
-    body += b
-    body += f'<text x="{W-8}" y="30" font-size="13" text-anchor="end" fill="{OVER}">{esc(note)}</text>'
-    grad = (f'<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="{MAUVE}"/>'
-            f'<stop offset="0.5" stop-color="{BLUE}"/><stop offset="1" stop-color="{PINK}"/></linearGradient>')
-    body += f'<line x1="8" y1="44" x2="{W-8}" y2="44" stroke="{SURF0}" stroke-width="2"/>'
-    anim = "" if DEBUG else f'<animate attributeName="stroke-dashoffset" from="0" to="-120" dur="3s" repeatCount="indefinite"/>'
-    body += (f'<line x1="8" y1="44" x2="{W-8}" y2="44" stroke="url(#g)" stroke-width="2" stroke-linecap="round" '
-             f'stroke-dasharray="60 60">{anim}</line>')
-    return svg(W, H, body, d + grad)
+def ptext_c(text, cx, y, s, fill, attrs=""):
+    return ptext(text, cx - pw(text, s) / 2, y, s, fill, attrs)
 
 
-# ------------------------------------------------------------------ PROJECT ART (216x168 panels)
-def anim(xml):
-    return "" if DEBUG else xml
+def t(x, y, text, size=13, fill=INK, anchor="start", extra=""):
+    return (f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
+            f'xml:space="preserve" {extra}>{esc(text)}</text>')
 
 
-def draw_anim(dur=6):
-    return anim(f'<animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;0.5;0.9;1" dur="{dur}s" repeatCount="indefinite"/>')
+def cw(size):  # approx monospace char width
+    return size * 0.6
 
 
-def art_f1():
-    s = ""
-    for gy in (40, 80, 120):
-        s += f'<line x1="12" y1="{gy}" x2="204" y2="{gy}" stroke="{SURF0}"/>'
-    fans = ["M12 120 C45 110 60 70 100 72 S160 60 204 24", "M12 120 C45 118 70 95 100 88 S160 80 204 52",
-            "M12 120 C45 100 60 50 100 56 S160 30 204 12", "M12 120 C45 120 80 110 110 100 S170 100 204 84"]
-    for d in fans:
-        s += f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-opacity="0.35" stroke-width="1.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="{0 if DEBUG else 1}">{draw_anim(6)}</path>'
-    s += f'<path d="M12 120 C45 110 60 70 100 72 S160 60 204 24" fill="none" stroke="{PINK}" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="{0 if DEBUG else 1}">{draw_anim(6)}</path>'
-    s += f'<line x1="100" y1="22" x2="100" y2="140" stroke="{YELLOW}" stroke-dasharray="3 4"/>'
-    s += f'<text x="104" y="34" font-size="10" fill="{YELLOW}">PIT</text>'
-    s += f'<text x="12" y="18" font-size="10" fill="{OVER}">monte_carlo x 10k</text>'
-    s += f'<rect x="12" y="144" width="86" height="16" rx="8" fill="{TEAL}" fill-opacity="0.15"/><text x="55" y="155.5" font-size="10" text-anchor="middle" fill="{TEAL}">P1 prob 38.2%</text>'
-    return s
+def svg(w, h, body, defs="", title=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+            f'font-family="{FONT}" role="img">'
+            f'{f"<title>{esc(title)}</title>" if title else ""}<defs>{defs}</defs>{body}</svg>\n')
 
 
-def art_sentinel():
-    ecg = "M10 96 L50 96 L60 96 L68 64 L78 124 L88 44 L98 96 L140 96 L150 96 L158 76 L166 110 L174 96 L206 96"
-    s = f'<path d="{ecg}" fill="none" stroke="{SURF1}" stroke-width="2"/>'
-    s += f'<path d="{ecg}" fill="none" stroke="{GREEN}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="{0 if DEBUG else 1}">{draw_anim(3)}</path>'
-    s += f'<circle cx="20" cy="26" r="5" fill="{GREEN}">' + anim(f'<animate attributeName="r" values="4;7;4" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.4;1" dur="1.6s" repeatCount="indefinite"/>') + '</circle>'
-    s += f'<text x="34" y="30" font-size="11" fill="{TEXT}">api-gateway  UP</text>'
-    s += f'<text x="12" y="52" font-size="10" fill="{OVER}">p95 124ms  uptime 99.9%</text>'
-    s += f'<rect x="12" y="140" width="110" height="16" rx="8" fill="{RED}" fill-opacity="0.15"/>'
-    s += f'<circle cx="24" cy="148" r="3" fill="{RED}">' + anim(f'<animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>') + '</circle>'
-    s += f'<text x="32" y="151.5" font-size="10" fill="{RED}">alerts: 0 firing</text>'
-    return s
+def blink(dur=1.1):
+    return (f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" '
+            f'dur="{dur}s" repeatCount="indefinite"/>')
 
 
-def art_route():
-    s = ""
-    for d in ["M0 60 L216 40", "M0 110 L216 130", "M60 0 L80 168", "M150 0 L130 168"]:
-        s += f'<path d="{d}" stroke="{SURF0}" stroke-width="6" fill="none"/>'
-    p = "M24 130 C60 120 70 60 110 70 S170 40 196 34"
-    s += f'<path d="{p}" fill="none" stroke="{BLUE}" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7">' + anim('<animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1s" repeatCount="indefinite"/>') + '</path>'
-    s += f'<circle cx="82" cy="92" r="6" fill="{PEACH}" fill-opacity="0.9">' + anim(f'<animate attributeName="r" values="4;9;4" dur="2s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.9;0.2;0.9" dur="2s" repeatCount="indefinite"/>') + '</circle>'
-    s += f'<circle cx="24" cy="130" r="6" fill="{GREEN}"/><circle cx="196" cy="34" r="6" fill="{RED}"/>'
-    s += f'<circle r="5" fill="{PINK}" cx="{24 if DEBUG else 0}" cy="{130 if DEBUG else 0}">' + anim(f'<animateMotion dur="5s" repeatCount="indefinite" path="{p}"/>') + '</circle>'
-    s += f'<rect x="12" y="144" width="96" height="16" rx="8" fill="{GREEN}" fill-opacity="0.15"/><text x="60" y="155.5" font-size="10" text-anchor="middle" fill="{GREEN}">safety score 92%</text>'
-    s += f'<text x="12" y="18" font-size="10" fill="{OVER}">weather / crowd / light</text>'
-    return s
-
-
-def art_vibe():
-    gr = f'<linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="{RED}"/><stop offset="0.5" stop-color="{YELLOW}"/><stop offset="1" stop-color="{GREEN}"/></linearGradient>'
-    s = gr
-    s += f'<path d="M38 112 A70 70 0 0 1 178 112" fill="none" stroke="{SURF0}" stroke-width="14" stroke-linecap="round"/>'
-    s += f'<path d="M38 112 A70 70 0 0 1 178 112" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round"/>'
-    rot = "" if DEBUG else (f'<animateTransform attributeName="transform" type="rotate" dur="6s" repeatCount="indefinite" '
-                            f'values="-70 108 112;45 108 112;5 108 112;62 108 112;-70 108 112" keyTimes="0;0.3;0.5;0.8;1"/>')
-    s += f'<g transform="rotate(50 108 112)"><line x1="108" y1="112" x2="108" y2="56" stroke="{TEXT}" stroke-width="3" stroke-linecap="round">{rot}</line></g>' if DEBUG else \
-        f'<line x1="108" y1="112" x2="108" y2="56" stroke="{TEXT}" stroke-width="3" stroke-linecap="round">{rot}</line>'
-    s += f'<circle cx="108" cy="112" r="6" fill="{TEXT}"/>'
-    s += f'<text x="108" y="142" font-size="13" font-weight="700" text-anchor="middle" fill="{GREEN}">Positive</text>'
-    s += f'<text x="12" y="18" font-size="10" fill="{OVER}">r/subreddit  AFINN-165</text>'
-    for i, h in enumerate([10, 18, 26, 14, 22, 30, 16]):
-        x = 20 + i * 27
-        a = anim(f'<animate attributeName="height" values="{h};{h+12};{h}" dur="{1.5+i*0.2:.1f}s" repeatCount="indefinite"/><animate attributeName="y" values="{162-h};{162-h-12};{162-h}" dur="{1.5+i*0.2:.1f}s" repeatCount="indefinite"/>')
-        s += f'<rect x="{x}" y="{162-h}" width="14" height="{h}" rx="3" fill="{MAUVE}" fill-opacity="0.55">{a}</rect>' if False else ""
-    return s
-
-
-def art_booth():
-    s = f'<rect x="22" y="10" width="62" height="148" rx="8" fill="{PINK}" fill-opacity="0.12" stroke="{PINK}" stroke-opacity="0.5"/>'
-    for i in range(3):
-        y = 18 + i * 46
-        s += f'<rect x="30" y="{y}" width="46" height="40" rx="5" fill="{SURF0}"/>'
-        s += f'<circle cx="53" cy="{y+16}" r="8" fill="{PINK}"/><path d="M38 {y+38} a15 13 0 0 1 30 0z" fill="{PINK}"/>'
-        a = anim(f'<animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="0;{0.05+i*0.25:.2f};{0.1+i*0.25:.2f};{0.25+i*0.25:.2f};1" dur="4s" repeatCount="indefinite"/>')
-        s += f'<rect x="30" y="{y}" width="46" height="40" rx="5" fill="#fff" opacity="0">{a}</rect>'
-    s += f'<rect x="104" y="24" width="96" height="104" rx="8" fill="none" stroke="{MAUVE}" stroke-width="2" stroke-dasharray="6 5"/>'
-    s += f'<circle cx="152" cy="68" r="26" fill="none" stroke="{PINK}" stroke-width="2.5"/>'
-    s += f'<circle cx="143" cy="62" r="2.5" fill="{PINK}"/><circle cx="161" cy="62" r="2.5" fill="{PINK}"/>'
-    s += f'<path d="M140 76 q12 12 24 0" fill="none" stroke="{PINK}" stroke-width="2.5" stroke-linecap="round"/>'
-    for (cx, cy) in [(130, 50), (174, 50), (126, 74), (178, 74), (152, 96), (140, 92), (164, 92)]:
-        s += f'<circle cx="{cx}" cy="{cy}" r="2" fill="{TEAL}">' + anim(f'<animate attributeName="opacity" values="1;0.15;1" dur="{1+(cx%5)*0.3:.1f}s" repeatCount="indefinite"/>') + '</circle>'
-    s += f'<text x="152" y="148" font-size="11" text-anchor="middle" fill="{OVER}">say cheese</text>'
-    return s
-
-
-def art_canvas():
-    p = "M26 112 C46 36 70 36 82 90 S112 144 132 84 S162 30 190 70"
-    s = f'<rect x="10" y="12" width="196" height="108" rx="8" fill="none" stroke="{SURF1}" stroke-dasharray="4 4"/>'
-    s += f'<path d="{p}" fill="none" stroke="{YELLOW}" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="{0 if DEBUG else 1}">{draw_anim(6)}</path>'
-    mot = anim('<animateMotion dur="6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.5;1" path="%s"/>' % p)
-    s += f'<g transform="translate({26 if DEBUG else 0},{112 if DEBUG else 0})"><circle r="9" fill="none" stroke="{TEAL}" stroke-width="2">' + anim(f'<animate attributeName="r" values="9;5;9" dur="0.8s" repeatCount="indefinite"/>') + f'</circle><circle r="3" fill="{TEAL}"/>{mot}</g>'
-    s += f'<rect x="12" y="136" width="108" height="18" rx="9" fill="{TEAL}" fill-opacity="0.15"/><text x="66" y="148.5" font-size="10.5" text-anchor="middle" fill="{TEAL}">pinch = draw</text>'
-    s += f'<text x="206" y="148" font-size="10" text-anchor="end" fill="{OVER}">0 mouse, 0 touch</text>'
-    return s
-
-
-# ------------------------------------------------------------------ CARDS
-PROJECTS = [
-    dict(n=1, file="f1_race_strategy.py", title="F1 Race Strategy AI", tag="Best AI/ML showcase", art=art_f1,
-         desc="An AI-powered race strategy decision-support system that uses historical F1 data, tyre degradation modeling, and Monte Carlo simulations to evaluate pit-stop strategies and estimate race outcomes.",
-         tech=["Python", "XGBoost", "FastF1", "Streamlit", "Pandas", "NumPy", "Monte Carlo Simulation"], out="project-1-f1.svg"),
-    dict(n=2, file="sentinel.ts", title="Sentinel", tag="Best backend / systems project", art=art_sentinel,
-         desc="A self-hosted observability platform designed to monitor service uptime and latency, collect application errors, evaluate alert rules, and track incidents through a live dashboard.",
-         tech=["TypeScript", "Node.js", "Express", "PostgreSQL", "Service-oriented monorepo", "Queue-based ingestion", "Docker"], out="project-2-sentinel.svg"),
-    dict(n=3, file="safe_route.tsx", title="Safety-Aware Route Recommendation", tag="Full-stack, real-time", art=art_route,
-         desc="A full-stack routing prototype that ranks routes using safety factors such as weather, crowd density, lighting, and construction conditions, with real-time updates and visual safety indicators.",
-         tech=["React", "TypeScript", "Node.js", "Express", "Socket.IO", "Mapbox GL JS", "Zustand", "Tailwind CSS", "Recharts"], out="project-3-route.svg"),
-    dict(n=4, file="vibe_check.jsx", title="Subreddit Vibe Check", tag="Data viz + sentiment analysis", art=art_vibe,
-         desc="A sentiment-analysis dashboard that analyzes Reddit post titles, classifies community mood, highlights positive and negative posts, and visualizes sentiment distributions with interactive charts.",
-         tech=["React 19", "JavaScript", "Vite", "AFINN-165 sentiment analysis", "Recharts", "Serverless API"], out="project-4-vibecheck.svg"),
-    dict(n=5, file="VibeBooth.jsx", title="VibeBooth", tag="Computer vision, creative UI", art=art_booth,
-         desc="An interactive digital photobooth with camera capture, face detection, aesthetic filters, customizable photo strips, date stamps, and downloadable photo memories.",
-         tech=["React 18", "JavaScript", "Vite", "Tailwind CSS", "MediaPipe Face Mesh"], out="project-5-vibebooth.svg"),
-    dict(n=6, file="ai_canvas.js", title="AI Canvas", tag="Hands-free gesture drawing", art=art_canvas,
-         desc="A browser-based, hands-free drawing application that uses webcam input and hand gesture recognition to draw on a digital canvas, with pinch gestures controlling strokes.",
-         tech=["JavaScript", "HTML5 Canvas", "MediaPipe Tasks Vision", "WebRTC camera access", "Real-time gesture recognition"], out="project-6-aicanvas.svg"),
-]
-
-
-def card(p, i, total=6):
-    lw = 632          # left content max x
-    x0 = 28
-    lines = textwrap.wrap(p["desc"], 76)
-    y_title = 90
-    y_desc = 114
-    y_after = y_desc + len(lines) * 18
-    # chips layout
-    chips, cx, cy = "", x0, y_after + 20
-    pal = [MAUVE, BLUE, TEAL, PINK, PEACH, LAV, GREEN]
-    for k, t in enumerate(p["tech"]):
-        cwid = len(t) * 6.7 + 18
-        if cx + cwid > lw:
-            cx, cy = x0, cy + 27
-        c = pal[k % len(pal)]
-        chips += (f'<rect x="{cx:.1f}" y="{cy}" width="{cwid:.1f}" height="21" rx="10.5" fill="{c}" fill-opacity="0.13" stroke="{c}" stroke-opacity="0.45"/>'
-                  f'<text x="{cx+cwid/2:.1f}" y="{cy+14.5}" font-size="11" text-anchor="middle" fill="{c}">{esc(t)}</text>')
-        cx += cwid + 8
-    y_link = cy + 44
-    H = max(y_link + 18, 206)
-
-    body = f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BASE}" stroke="{SURF0}" stroke-width="1.5">{glow_stroke(SURF0, MAUVE if i % 2 == 0 else BLUE, 7, i * 0.9)}</rect>'
-    body += f'<path d="M1 15 a14 14 0 0 1 14 -14 h{W-30} a14 14 0 0 1 14 14 v19 h-{W-2} z" fill="{MANTLE}"/>'
-    for k, c in enumerate([RED, YELLOW, GREEN]):
-        body += f'<circle cx="{24+k*16}" cy="18" r="5" fill="{c}"/>'
-    tw = len(p["file"]) * 7.4 + 34
-    body += f'<rect x="82" y="2" width="{tw:.1f}" height="32" fill="{BASE}"/><rect x="82" y="2" width="{tw:.1f}" height="2" fill="{MAUVE}"/>'
-    body += f'<text x="98" y="23" font-size="12" fill="{TEXT}">{esc(p["file"])}</text>'
-    body += f'<text x="{W-20}" y="23" font-size="12" text-anchor="end" fill="{OVER}">{p["n"]:02d} / {total:02d}</text>'
-    # badge
-    bt = "// " + p["tag"]
-    bw = len(bt) * 7.0 + 22
-    body += f'<rect x="{x0}" y="46" width="{bw:.1f}" height="20" rx="10" fill="{GREEN}" fill-opacity="0.13" stroke="{GREEN}" stroke-opacity="0.4"/>'
-    body += f'<text x="{x0+bw/2:.1f}" y="60" font-size="11" text-anchor="middle" fill="{GREEN}">{esc(bt)}</text>'
-    body += f'<text x="{x0}" y="{y_title}" font-size="20" font-weight="700" fill="{TEXT}">{esc(p["title"])}</text>'
-    for k, ln in enumerate(lines):
-        body += f'<text x="{x0}" y="{y_desc + k*18}" font-size="12.5" fill="{SUB}">{esc(ln)}</text>'
-    body += f'<text x="{x0}" y="{y_after + 8}" font-size="11" fill="{OVER}">// tech stack</text>'
-    body += chips
-    arrow = anim('<animateTransform attributeName="transform" type="translate" values="0 0;4 -3;0 0" dur="1.6s" repeatCount="indefinite"/>')
-    body += f'<text x="{x0}" y="{y_link}" font-size="13.5" font-weight="700" fill="{BLUE}">view repository</text>'
-    body += f'<line x1="{x0}" y1="{y_link+5}" x2="{x0+15*8.1:.1f}" y2="{y_link+5}" stroke="{BLUE}" stroke-opacity="0.5" stroke-dasharray="2 3"/>'
-    body += f'<text x="{x0+15*8.1+8:.1f}" y="{y_link}" font-size="14" font-weight="700" fill="{BLUE}">&gt;<tspan>_</tspan>{arrow}</text>' if False else \
-            f'<g>{arrow}<text x="{x0+15*8.1+8:.1f}" y="{y_link}" font-size="14" font-weight="700" fill="{BLUE}">-&gt;</text></g>'
-    # art panel
-    px, py = 662, (H + 34) / 2 - 74
-    clip = f'<clipPath id="ac{i}"><rect width="216" height="168" rx="10"/></clipPath>'
-    body += (f'<g transform="translate({px},{py:.1f}) scale(0.88)"><rect width="216" height="168" rx="10" fill="{MANTLE}" stroke="{SURF0}"/>'
-             f'<g clip-path="url(#ac{i})">{p["art"]()}</g></g>')
-    return svg(W, H, body, clip)
+def pill(x, y, w, h, label, filled=False, size=12, r=8):
+    fill = INK if filled else BG
+    col = BG if filled else INK
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{INK}" stroke-width="1.2"/>'
+            + t(x + w / 2, y + h / 2 + size * 0.36, label, size, col, "middle"))
 
 
 def write(name, content):
-    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
+    print(f"{name:26s} {len(content) / 1024:6.1f} KB")
 
 
-write("header.svg", header())
-write("title-about.svg", section("cat about.md", "// who is this person"))
-write("title-stack.svg", section("./stack --list", "// tools of the trade"))
-write("title-projects.svg", section("ls ./projects", "// 6 items"))
-write("title-connect.svg", section("ping riya", "// let's build something"))
-for i, p in enumerate(PROJECTS):
-    write(p["out"], card(p, i))
-print("ok", OUT)
+# ---------------------------------------------------------------- pixel icons
+ROCKET = [
+    ".....#.....", "....###....", "...#####...", "...#####...", "...##.##...",
+    "...#...#...", "...##.##...", "...#####...", "...#####...", "..#######..",
+    ".##.###.##.", "##..###..##", "#...#.#...#",
+]
+FLAME = ["....#.#....", "...#.#.#...", "....#.#...."]
+COFFEE = [
+    "#######...", "#######.#.", "#######..#", "#######.#.", "#######...", ".#####....", "..###.....",
+    "##########",
+]
+STEAM = [".#.#.#....", "#.#.#.....", ".#.#.#...."]
+TERMINAL = [
+    "#############", "#...........#", "#.#.........#", "#..#........#", "#.#..###....#",
+    "#...........#", "#############", ".....###.....", "...#######...",
+]
+SPROUT = [
+    "..##...##..", ".####.####.", "..###.###..", "....#.#....", ".....#.....",
+    ".....#.....", "..#######..", "..#######..", "...#####...", "....###....",
+]
+HEART = [".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..", "...###...", "....#...."]
+PIN = [".#####.", "##...##", "#..#..#", "#.###.#", "##...##", ".##.##.", "..###..", "...#...", "...#..."]
+PENCIL = ["......##", ".....###", "....###.", "...###..", "..###...", ".###....", "##......", "#......."]
+FACE_TOP = [".#######.", "#.......#", "#.#...#.#", "#.......#"]
+MOUTHS = {
+    "happy": ["#.#...#.#", "#..###..#"],
+    "meh": ["#.......#", "#.#####.#"],
+    "sad": ["#..###..#", "#.#...#.#"],
+}
+FACE_BOT = ["#.......#", ".#######."]
+
+
+def face(kind):
+    return FACE_TOP + MOUTHS[kind] + FACE_BOT
+
+
+# ---------------------------------------------------------------- hero
+def city(x0, y0, w, h, seed=7):
+    """Pixel-art rainy night city. Returns svg body (caller clips)."""
+    rnd = random.Random(seed)
+    P = 8
+    b = []
+    # sky bands
+    bands = ["#1A1A19", "#1C1C1B", "#1F1F1E", "#222221", "#252524", "#282827"]
+    bh = h / len(bands)
+    for i, c in enumerate(bands):
+        b.append(f'<rect x="{x0}" y="{y0 + i * bh:g}" width="{w}" height="{bh + 1:g}" fill="{c}"/>')
+    # stars
+    for i in range(26):
+        sx = x0 + rnd.randrange(0, w // P) * P
+        sy = y0 + rnd.randrange(0, 12) * P // 2
+        dur = rnd.uniform(2.5, 6)
+        b.append(f'<rect x="{sx}" y="{sy}" width="3" height="3" fill="{INK}" opacity=".5">'
+                 f'<animate attributeName="opacity" values=".15;.7;.15" dur="{dur:.1f}s" '
+                 f'begin="{rnd.uniform(0, 3):.1f}s" repeatCount="indefinite"/></rect>')
+    # moon
+    moon = ["..####..", ".###....", "###.....", "###.....", "###.....", "###.....", ".###....", "..####.."]
+    b.append(sprite(moon, x0 + 470, y0 + 62, 5, INK, 'opacity=".85"'))
+    # three building layers
+    layers = [("#2B2B29", 150, 260, 0.10), ("#333331", 110, 210, 0.22), ("#3C3C39", 60, 150, 0.30)]
+    for col, hmin, hmax, lit in layers:
+        x = x0 - rnd.randrange(0, 4) * P
+        while x < x0 + w:
+            bw = rnd.randrange(6, 15) * P
+            bh_ = rnd.randrange(hmin // P, hmax // P) * P
+            top = y0 + h - bh_
+            b.append(f'<rect x="{x}" y="{top}" width="{bw}" height="{bh_}" fill="{col}"/>')
+            # roof detail
+            if rnd.random() < 0.4:
+                b.append(f'<rect x="{x + 2 * P}" y="{top - P}" width="{2 * P}" height="{P}" fill="{col}"/>')
+            for wy in range(top + P, y0 + h - P, 2 * P):
+                for wx in range(x + P, x + bw - P, 2 * P):
+                    r = rnd.random()
+                    if r < lit:
+                        c = INK if r > lit * 0.25 else (AMBER if r > lit * 0.1 else TEAL)
+                        op = rnd.choice([".35", ".5", ".7"])
+                        anim = ""
+                        if rnd.random() < 0.06:
+                            anim = (f'<animate attributeName="opacity" values="{op};.05;{op}" '
+                                    f'dur="{rnd.uniform(3, 9):.1f}s" begin="{rnd.uniform(0, 5):.1f}s" '
+                                    f'repeatCount="indefinite"/>')
+                        b.append(f'<rect x="{wx}" y="{wy}" width="{P - 2}" height="{P - 2}" fill="{c}" opacity="{op}">{anim}</rect>')
+            x += bw + rnd.randrange(0, 2) * P
+    # walkway with railing + people
+    wy = y0 + h - 70
+    b.append(f'<rect x="{x0}" y="{wy}" width="{w}" height="6" fill="#4A4A46"/>')
+    b.append(f'<rect x="{x0}" y="{wy - 22}" width="{w}" height="3" fill="#4A4A46"/>')
+    for px in range(x0, x0 + w, 24):
+        b.append(f'<rect x="{px}" y="{wy - 22}" width="3" height="22" fill="#4A4A46"/>')
+    person = [".##.", ".##.", "####", "####", ".##.", ".##.", ".#.#"]
+    for px in (x0 + 210, x0 + 236, x0 + 520, x0 + 610):
+        b.append(sprite(person, px, wy - 28, 4, "#121211"))
+    # street glow
+    b.append(f'<rect x="{x0}" y="{wy + 6}" width="{w}" height="{y0 + h - wy - 6}" fill="#161615"/>')
+    for gx in range(x0 + 40, x0 + w, 140):
+        b.append(f'<rect x="{gx}" y="{wy + 30}" width="60" height="4" fill="{AMBER}" opacity=".18"/>')
+    # neon sign
+    sx, sy = x0 + w - 230, y0 + 120
+    b.append(f'<rect x="{sx - 10}" y="{sy - 10}" width="46" height="{4 * 8 * 4 + 12}" rx="4" fill="#121211" stroke="{TEAL}" stroke-opacity=".5"/>')
+    sign = "".join(sprite(G[ch], sx, sy + i * 32, 5, TEAL) for i, ch in enumerate("CODE"))
+    b.append(f'<g opacity=".95">{sign}<animate attributeName="opacity" values=".95;.95;.3;.95;.95;.4;.95" '
+             f'keyTimes="0;.6;.62;.64;.8;.81;1" dur="5s" repeatCount="indefinite"/></g>')
+    b.append(f'<rect x="{sx - 30}" y="{sy - 30}" width="86" height="170" fill="{TEAL}" opacity=".05"/>')
+    # rain
+    rain = []
+    for i in range(90):
+        rx = x0 + rnd.randrange(0, w)
+        ry = y0 + rnd.randrange(-h, 0)
+        dur = rnd.uniform(0.9, 1.6)
+        rain.append(f'<rect x="{rx}" y="{ry}" width="1.5" height="{rnd.choice([10, 14, 18])}" fill="{INK}" '
+                    f'opacity="{rnd.choice([".12", ".2", ".28"])}"><animateTransform attributeName="transform" '
+                    f'type="translate" from="0 0" to="-18 {h + 20}" dur="{dur:.2f}s" '
+                    f'begin="-{rnd.uniform(0, dur):.2f}s" repeatCount="indefinite"/></rect>')
+    b.append("<g>" + "".join(rain) + "</g>")
+    return "".join(b)
+
+
+def hero():
+    H = 830
+    b = [f'<rect width="{W}" height="{H}" rx="22" fill="{BG}"/>']
+    # nav pill
+    b.append(f'<rect x="32" y="26" width="816" height="42" rx="11" fill="none" stroke="{INK}" stroke-opacity=".55"/>')
+    items = [("home", 210), ("projects", 330), ("toolkit", 560), ("contact", 680)]
+    for name, x in items:
+        b.append(t(x, 52, name, 12, INK, "middle"))
+    b.append(f'<rect x="{210 - 16}" y="57" width="32" height="1.2" fill="{INK}"/>')
+    b.append(sprite(ROCKET, 440 - 11, 35, 2, INK))
+    # pixel title
+    b.append(ptext_c("RIYA", W / 2, 108, 14, INK))
+    b.append(ptext_c("PANJWANI", W / 2, 228, 14, INK))
+    # scene
+    sx, sy, sw, sh = 32, 352, 816, 382
+    defs = f'<clipPath id="scene"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="16"/></clipPath>'
+    b.append(f'<g clip-path="url(#scene)">{city(sx, sy, sw, sh)}</g>')
+    b.append(f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="16" fill="none" stroke="{INK}" stroke-opacity=".55"/>')
+    # intro box (top-left overlay)
+    b.append(f'<path d="M{sx} {sy + 16} a16 16 0 0 1 16 -16 H{sx + 400} a0 0 0 0 1 0 0 V{sy + 104} '
+             f'a12 12 0 0 1 -12 12 H{sx} Z" fill="{BG}" fill-opacity=".94" stroke="{INK}" stroke-opacity=".55"/>')
+    lines = ["ai/ml + full-stack engineer.",
+             "i build practical things: real-time apps,",
+             "dashboards, computer vision & backend systems."]
+    for i, line in enumerate(lines):
+        b.append(t(sx + 22, sy + 34 + i * 22, line, 12.5, INK if i == 0 else DIM))
+    b.append(f'<rect x="{sx + 22 + cw(12.5) * len(lines[2]) + 4:g}" y="{sy + 34 + 44 - 11}" width="7" height="13" fill="{INK}">{blink()}</rect>')
+    # pills top-right
+    b.append(pill(sx + sw - 290, sy + 22, 140, 28, "featured work", True))
+    b.append(pill(sx + sw - 136, sy + 22, 112, 28, "say hi"))
+    # icon strip
+    iy = 752
+    b.append(f'<rect x="32" y="{iy}" width="816" height="50" rx="12" fill="{INK}"/>')
+    slots = [32 + 816 * (i + 0.5) / 5 for i in range(5)]
+    b.append(sprite(COFFEE, slots[0] - 15, iy + 15, 3, BG))
+    b.append(sprite(STEAM, slots[0] - 15, iy + 4, 3, BG, inner=
+                    '<animate attributeName="opacity" values=".2;.9;.2" dur="2.4s" repeatCount="indefinite"/>'))
+    b.append(sprite(TERMINAL, slots[1] - 19.5, iy + 11, 3, BG))
+    b.append(sprite(ROCKET, slots[2] - 16.5, iy + 4, 3, BG))
+    b.append(sprite(FLAME, slots[2] - 16.5, iy + 43, 2.2, AMBER, inner=
+                    '<animate attributeName="opacity" values=".9;.3;.9" dur=".5s" repeatCount="indefinite"/>'))
+    b.append(sprite(SPROUT, slots[3] - 16.5, iy + 10, 3, BG))
+    b.append(f'<g transform="translate({slots[4]} {iy + 25})">'
+             f'{sprite(HEART, -13.5, -12, 3, BG)}<animateTransform attributeName="transform" type="scale" '
+             f'additive="sum" values="1;1.12;1;1" dur="1.6s" repeatCount="indefinite"/></g>')
+    write("hero.svg", svg(W, H, "".join(b), defs, "Riya Panjwani - AI/ML + full-stack engineer"))
+
+
+# ---------------------------------------------------------------- section tabs
+def label(slug, text):
+    w = int(len(text) * cw(19) + 84)
+    b = [f'<path d="M0 6 H{w - 14} a14 14 0 0 1 14 14 V46 a14 14 0 0 1 -14 14 H0 Z" fill="{BG}" '
+         f'stroke="{INK}" stroke-opacity=".7"/>',
+         t(30, 40, text, 19, INK),
+         f'<rect x="{30 + cw(19) * len(text) + 8:g}" y="25" width="9" height="17" fill="{INK}">{blink(1.3)}</rect>']
+    write(f"label-{slug}.svg", svg(W, 66, "".join(b), title=text))
+
+
+# ---------------------------------------------------------------- cards
+CW, CH = 430, 352
+TX, TY, TW, TH = 16, 16, 398, 168
+
+
+def thumb_bg():
+    return (f'<rect x="{TX}" y="{TY}" width="{TW}" height="{TH}" rx="10" fill="{DEEP}"/>'
+            + "".join(f'<rect x="{x}" y="{TY}" width="1" height="{TH}" fill="{INK}" opacity=".04"/>'
+                      for x in range(TX + 14, TX + TW, 14))
+            + "".join(f'<rect x="{TX}" y="{y}" width="{TW}" height="1" fill="{INK}" opacity=".04"/>'
+                      for y in range(TY + 14, TY + TH, 14)))
+
+
+def th_sentinel():
+    b = [thumb_bg()]
+    # service rows
+    for i in range(4):
+        y = TY + 26 + i * 32
+        b.append(f'<rect x="{TX + 18}" y="{y}" width="92" height="20" rx="4" fill="none" stroke="{INK}" stroke-opacity=".35"/>')
+        c = ROSE if i == 2 else TEAL
+        dot = f'<rect x="{TX + 26}" y="{y + 6}" width="8" height="8" fill="{c}">'
+        dot += (f'<animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/>' if i == 2 else "")
+        b.append(dot + "</rect>")
+        b.append(f'<rect x="{TX + 42}" y="{y + 8}" width="{rnd_w[i]}" height="4" fill="{INK}" opacity=".45"/>')
+    # heartbeat
+    pts = [0, 0, 0, 0, -1, 0, 0, 3, -6, 2, 0, 0, 0, -1, 0, 0, 0, 0, 4, -7, 3, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0]
+    base = TY + 92
+    s = 7
+    path = "".join(f'<rect x="{TX + 126 + i * 8}" y="{min(base, base + v * s)}" width="8" height="{abs(v) * s + 5}" fill="{TEAL}"/>'
+                   for i, v in enumerate(pts))
+    b.append(f'<g opacity=".9">{path}</g>')
+    b.append(f'<rect x="{TX + 120}" y="{TY + 10}" width="22" height="{TH - 20}" fill="{INK}" opacity=".07">'
+             f'<animateTransform attributeName="transform" type="translate" values="0 0;250 0" dur="3s" repeatCount="indefinite"/></rect>')
+    b.append(t(TX + TW - 18, TY + TH - 14, "incident -> slack", 10, DIM, "end"))
+    return "".join(b)
+
+
+rnd_w = [48, 36, 56, 40]
+
+
+def th_crm():
+    b = [thumb_bg()]
+    cols = ["new", "qualified", "proposal", "won"]
+    cwid = 84
+    for i, name in enumerate(cols):
+        x = TX + 18 + i * (cwid + 10)
+        b.append(f'<rect x="{x}" y="{TY + 16}" width="{cwid}" height="{TH - 32}" rx="6" fill="none" stroke="{INK}" stroke-opacity=".25"/>')
+        b.append(t(x + 8, TY + 32, name, 10, AMBER if name == "won" else DIM))
+        n = [3, 2, 2, 1][i]
+        for k in range(n):
+            b.append(f'<rect x="{x + 8}" y="{TY + 42 + k * 28}" width="{cwid - 16}" height="20" rx="3" fill="{INK}" opacity="{.75 if name != "won" else 1}"/>')
+            b.append(f'<rect x="{x + 14}" y="{TY + 49 + k * 28}" width="{30 + (k * 13) % 20}" height="4" fill="{BG}" opacity=".6"/>')
+    # moving card
+    x1 = TX + 18 + (cwid + 10) + 8
+    b.append(f'<g><rect x="{x1}" y="{TY + 98}" width="{cwid - 16}" height="20" rx="3" fill="{AMBER}"/>'
+             f'<rect x="{x1 + 6}" y="{TY + 105}" width="34" height="4" fill="{BG}" opacity=".6"/>'
+             f'<animateTransform attributeName="transform" type="translate" values="0 0;0 0;{cwid + 10} -28;{cwid + 10} -28" '
+             f'keyTimes="0;.35;.6;1" dur="3.2s" repeatCount="indefinite"/></g>')
+    return "".join(b)
+
+
+def th_route():
+    b = [thumb_bg()]
+    rnd = random.Random(3)
+    # city blocks
+    for gx in range(TX + 12, TX + TW - 20, 40):
+        for gy in range(TY + 12, TY + TH - 20, 34):
+            b.append(f'<rect x="{gx}" y="{gy}" width="{28 + rnd.randrange(0, 2) * 4}" height="24" rx="2" fill="{SURF}" opacity="{rnd.choice([".5", ".7", ".9"])}"/>')
+    # danger zone
+    b.append(f'<rect x="{TX + 180}" y="{TY + 40}" width="76" height="64" fill="{ROSE}" opacity=".18"/>')
+    # route (pixel steps) along streets
+    d = f"M{TX + 46} {TY + 154} V{TY + 120} H{TX + 166} V{TY + 18} H{TX + 286} V{TY + 52} H{TX + 326}"
+    b.append(f'<path d="{d}" fill="none" stroke="{AMBER}" stroke-width="5" stroke-dasharray="6 4"/>')
+    b.append(f'<rect x="-5" y="-5" width="10" height="10" fill="{INK}"><animateMotion path="{d}" dur="4s" repeatCount="indefinite"/></rect>')
+    b.append(sprite(PIN, TX + 326 - 7, TY + 52 - 34, 3.2, ROSE))
+    b.append(t(TX + TW - 14, TY + TH - 12, "safety-ranked", 10, DIM, "end"))
+    return "".join(b)
+
+
+def th_vibe():
+    b = [thumb_bg()]
+    groups = [("happy", TEAL, 104), ("meh", INK, 62), ("sad", ROSE, 38)]
+    for i, (kind, col, hgt) in enumerate(groups):
+        x = TX + 56 + i * 112
+        base = TY + TH - 18
+        b.append(f'<rect x="{x}" y="{base - hgt}" width="44" height="{hgt}" fill="{col}" opacity=".85">'
+                 f'<animate attributeName="height" values="{hgt * .7:g};{hgt};{hgt * .7:g}" dur="{3 + i}s" repeatCount="indefinite"/>'
+                 f'<animate attributeName="y" values="{base - hgt * .7:g};{base - hgt};{base - hgt * .7:g}" dur="{3 + i}s" repeatCount="indefinite"/></rect>')
+        b.append(sprite(face(kind), x + 8, TY + 14, 3.2, col))
+    b.append(f'<rect x="{TX + 30}" y="{TY + TH - 18}" width="{TW - 60}" height="1.5" fill="{INK}" opacity=".5"/>')
+    return "".join(b)
+
+
+def th_booth():
+    b = [thumb_bg()]
+    for i, kind in enumerate(["happy", "meh", "happy"]):
+        x = TX + 52 + i * 104
+        b.append(f'<rect x="{x}" y="{TY + 18}" width="88" height="{TH - 36}" rx="3" fill="{INK}"/>')
+        b.append(f'<rect x="{x + 6}" y="{TY + 24}" width="76" height="{TH - 66}" fill="{SURF}"/>')
+        b.append(sprite(face(kind), x + 44 - 18, TY + 40, 4, INK))
+        b.append(f'<rect x="{x + 18}" y="{TY + TH - 32}" width="52" height="4" fill="{BG}" opacity=".5"/>')
+    b.append(f'<rect x="{TX}" y="{TY}" width="{TW}" height="{TH}" rx="10" fill="#FFFFFF" opacity="0">'
+             f'<animate attributeName="opacity" values="0;0;.55;0;0" keyTimes="0;.86;.88;.94;1" dur="4s" repeatCount="indefinite"/></rect>')
+    return "".join(b)
+
+
+def th_canvas():
+    b = [thumb_bg()]
+    for x in range(TX + 20, TX + TW - 10, 20):
+        for y in range(TY + 20, TY + TH - 10, 20):
+            b.append(f'<rect x="{x}" y="{y}" width="2" height="2" fill="{INK}" opacity=".18"/>')
+    d = (f"M{TX + 50} {TY + 120} C{TX + 90} {TY + 20} {TX + 140} {TY + 20} {TX + 170} {TY + 90} "
+         f"S{TX + 240} {TY + 150} {TX + 280} {TY + 70} S{TX + 330} {TY + 40} {TX + 350} {TY + 60}")
+    b.append(f'<path d="{d}" fill="none" stroke="{TEAL}" stroke-width="7" stroke-linecap="square" '
+             f'stroke-dasharray="520" stroke-dashoffset="520"><animate attributeName="stroke-dashoffset" '
+             f'values="520;0;0" keyTimes="0;.7;1" dur="4s" repeatCount="indefinite"/></path>')
+    b.append(sprite(PENCIL, TX + 350, TY + 32, 4, INK))
+    b.append(t(TX + TW - 14, TY + TH - 12, "pinch = draw", 10, DIM, "end"))
+    return "".join(b)
+
+
+def wrap(text, n):
+    words, lines, cur = text.split(), [], ""
+    for w_ in words:
+        if len(cur) + len(w_) + 1 > n:
+            lines.append(cur)
+            cur = w_
+        else:
+            cur = (cur + " " + w_).strip()
+    lines.append(cur)
+    return lines
+
+
+def card(slug, idx, title, desc, tags, art):
+    b = [f'<rect x=".5" y=".5" width="{CW - 1}" height="{CH - 1}" rx="16" fill="{BG}" stroke="{SURF}"/>',
+         f'<g clip-path="url(#th)">{art()}</g>']
+    defs = f'<clipPath id="th"><rect x="{TX}" y="{TY}" width="{TW}" height="{TH}" rx="10"/></clipPath>'
+    b.append(f'<rect x="{TX}" y="{TY}" width="{TW}" height="{TH}" rx="10" fill="none" stroke="{INK}" stroke-opacity=".35"/>')
+    b.append(ptext(title, TX + 2, 204, 3, INK))
+    b.append(t(CW - 18, 222, f"{idx:02d}", 11, DIM, "end"))
+    for i, line in enumerate(wrap(desc, 56)[:3]):
+        b.append(t(TX + 2, 248 + i * 18, line, 11.5, DIM))
+    b.append(t(TX + 2, CH - 26, " · ".join(tags), 10.5, INK, extra='opacity=".8"'))
+    b.append(pill(CW - 96, CH - 44, 78, 26, "view ->", size=11))
+    write(f"card-{slug}.svg", svg(CW, CH, "".join(b), defs, title=f"{title}: {desc}"))
+
+
+# ---------------------------------------------------------------- private builds
+def private():
+    H = 250
+    b = [f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="{BG}" stroke="{SURF}"/>']
+    tiles = [
+        ("SIH26046", "clinical trials", "Trial-management system with a deterministic, auditable regulatory co-pilot.",
+         "223 backend tests passing", "team · sih 2026"),
+        ("SIH26055", "smart scan", "Reinforcement-learning scan strategy: double-DQN written from scratch in NumPy.",
+         "simulation + ablations", "team · sih 2026"),
+        ("F1 AI", "race strategy", "Tyre-degradation model + Monte Carlo pit-stop strategy ranking on FastF1 data.",
+         "real timing data", "solo"),
+    ]
+    tw = (W - 48 - 24) / 3
+    for i, (name, sub, desc, fact, who) in enumerate(tiles):
+        x = 24 + i * (tw + 12)
+        b.append(f'<rect x="{x}" y="24" width="{tw}" height="{H - 48}" rx="12" fill="{DEEP}" stroke="{INK}" stroke-opacity=".3"/>')
+        b.append(ptext(name, x + 18, 42, 3, INK))
+        b.append(t(x + 18, 86, sub, 11, AMBER))
+        for k, line in enumerate(wrap(desc, 34)):
+            b.append(t(x + 18, 112 + k * 17, line, 11, DIM))
+        b.append(f'<rect x="{x + 18}" y="{H - 66}" width="8" height="8" fill="{TEAL}"/>')
+        b.append(t(x + 32, H - 58, fact, 10.5, INK))
+        b.append(t(x + 18, H - 38, who, 10, DIM, extra='opacity=".8"'))
+        lock = [".###.", "#...#", "#...#", "#####", "##.##", "##.##", "#####"]
+        b.append(sprite(lock, x + tw - 34, 42, 3, SURF))
+    write("private.svg", svg(W, H, "".join(b), title="Private and team builds - walkthrough on request"))
+
+
+# ---------------------------------------------------------------- toolkit
+def toolkit():
+    groups = [
+        ("languages", ["python", "java", "typescript", "javascript", "sql"]),
+        ("ai / ml", ["pandas", "numpy", "xgboost", "tensorflow", "mediapipe", "streamlit"]),
+        ("frontend", ["react", "next.js", "vite", "tailwind", "recharts", "leaflet"]),
+        ("backend", ["node.js", "express", "socket.io", "prisma", "postgres", "mongodb", "redis"]),
+        ("ship", ["docker", "github actions", "git", "linux"]),
+    ]
+    row_h = 46
+    H = 36 + len(groups) * row_h + 16
+    b = [f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="{BG}" stroke="{SURF}"/>']
+    for gi, (name, chips) in enumerate(groups):
+        y = 30 + gi * row_h
+        b.append(t(32, y + 19, name, 12, DIM))
+        b.append(f'<rect x="32" y="{y + 26}" width="{len(name) * cw(12):g}" height="1" fill="{DIM}" opacity=".4"/>')
+        x = 160
+        for c in chips:
+            w = len(c) * cw(12) + 24
+            filled = gi == 0 and c in ("python", "java")
+            b.append(pill(x, y, round(w), 28, c, filled, 12, 7))
+            x += w + 10
+    write("toolkit.svg", svg(W, H, "".join(b), title="Toolkit"))
+
+
+# ---------------------------------------------------------------- contact + footer
+def button(slug, text, icon):
+    w = int(len(text) * cw(14) + 74)
+    b = [f'<rect x=".5" y=".5" width="{w - 1}" height="47" rx="12" fill="{BG}" stroke="{INK}" stroke-opacity=".7"/>',
+         sprite(icon, 18, 15, 2.4, INK), t(52, 29, text, 14, INK)]
+    write(f"btn-{slug}.svg", svg(w, 48, "".join(b), title=text))
+
+
+ENVELOPE = ["#########", "##.....##", "#.#...#.#", "#..#.#..#", "#...#...#", "#.......#", "#########"]
+LINK_IN = ["#########", "#.#######", "#########", "#.#.#..##", "#.#..#.##", "#.#.##.##", "#########"]
+OCTO = ["..#####..", ".#######.", "##.###.##", "#########", ".#######.", "..#.#.#..", ".#..#..#."]
+
+
+def footer():
+    H = 150
+    b = [f'<rect width="{W}" height="{H}" rx="22" fill="{BG}"/>']
+    rnd = random.Random(11)
+    for i in range(30):
+        b.append(f'<rect x="{rnd.randrange(20, W - 20)}" y="{rnd.randrange(14, 90)}" width="3" height="3" fill="{INK}" opacity=".3">'
+                 f'<animate attributeName="opacity" values=".1;.6;.1" dur="{rnd.uniform(2, 5):.1f}s" repeatCount="indefinite"/></rect>')
+    # horizon
+    for x in range(0, W, 8):
+        h = 4 + (x * 7 % 23) // 6 * 4
+        b.append(f'<rect x="{x}" y="{H - 34 - h}" width="8" height="{h}" fill="{SURF}"/>')
+    b.append(f'<rect x="0" y="{H - 34}" width="{W}" height="34" fill="{SURF}"/>')
+    b.append(f'<g>{sprite(ROCKET, 90, 40, 4, INK)}{sprite(FLAME, 90, 92, 4, AMBER)}'
+             f'<animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.4s" repeatCount="indefinite"/></g>')
+    b.append(ptext("THANKS FOR SCROLLING", 200, 50, 3, INK))
+    b.append(t(200, 92, "more pixels on the way. new builds land here first.", 12, DIM))
+    b.append(t(W / 2, H - 13, "© riya panjwani", 10, INK, "middle", 'opacity=".55"'))
+    write("footer.svg", svg(W, H, "".join(b), title="Thanks for scrolling"))
+
+
+if __name__ == "__main__":
+    hero()
+    for slug, text in [("work", "featured work"), ("private", "behind the curtain"),
+                       ("toolkit", "toolkit"), ("trail", "contribution trail"), ("contact", "say hi")]:
+        label(slug, text)
+    card("sentinel", 1, "SENTINEL",
+         "Self-hosted uptime and error monitoring. Redis Streams feed a rule worker that opens incidents and alerts Slack, with a live dashboard.",
+         ["typescript", "redis streams", "postgres", "docker"], th_sentinel)
+    card("crm", 2, "CRM SALES",
+         "Sales CRM with rep and manager roles, a lead-to-deal stage pipeline and transactional lead conversion.",
+         ["typescript", "express", "prisma", "postgres"], th_crm)
+    card("route", 3, "SAFE ROUTE",
+         "Ranks routes by a safety score built from weather and live conditions, on a Leaflet map with real-time updates.",
+         ["react", "node.js", "socket.io", "leaflet"], th_route)
+    card("vibecheck", 4, "VIBE CHECK",
+         "Sentiment dashboard for a subreddit: scores post titles, sorts the mood and charts the split.",
+         ["react", "vite", "afinn-165", "recharts"], th_vibe)
+    card("vibebooth", 5, "VIBEBOOTH",
+         "In-browser photobooth: camera capture, face-mesh filters and custom photo strips you can download.",
+         ["react", "vite", "mediapipe", "tailwind"], th_booth)
+    card("aicanvas", 6, "AI CANVAS",
+         "Hands-free drawing: webcam hand tracking turns a pinch into a brush stroke.",
+         ["javascript", "canvas", "mediapipe"], th_canvas)
+    private()
+    toolkit()
+    button("email", "email", ENVELOPE)
+    button("linkedin", "linkedin", LINK_IN)
+    button("github", "github", OCTO)
+    footer()

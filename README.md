@@ -1,81 +1,53 @@
 <div align="center">
-  <img src="./assets/header.svg" width="100%" alt="Riya Panjwani - AI/ML and Full-Stack Engineer" />
+  <img src="./assets/hero.svg" width="100%" alt="RIYA PANJWANI: AI/ML + full-stack engineer. I build practical things: real-time apps, dashboards, computer vision and backend systems." />
 </div>
 
 <br/>
 
-<div align="center">
-  <img src="https://img.shields.io/badge/AI%2FML-cba6f7?style=for-the-badge&logo=tensorflow&logoColor=1e1e2e" />
-  <img src="https://img.shields.io/badge/MERN_Stack-89b4fa?style=for-the-badge&logo=react&logoColor=1e1e2e" />
-  <img src="https://img.shields.io/badge/Backend-a6e3a1?style=for-the-badge&logo=nodedotjs&logoColor=1e1e2e" />
-  <img src="https://img.shields.io/badge/Java_%26_Python-f5c2e7?style=for-the-badge&logo=openjdk&logoColor=1e1e2e" />
-  <img src="https://img.shields.io/badge/Open_to_work-fab387?style=for-the-badge&logo=githubsponsors&logoColor=1e1e2e" />
-</div>
+<a name="projects"></a>
+<img src="./assets/label-work.svg" width="100%" alt="featured work" />
+
+<p align="center">
+  <a href="https://github.com/riyahref/Sentinel"><img src="./assets/card-sentinel.svg" width="49%" alt="Sentinel: self-hosted uptime and error monitoring" /></a>
+  <a href="https://github.com/riyahref/CRM-sales-management"><img src="./assets/card-crm.svg" width="49%" alt="CRM Sales: sales CRM with roles and a deal pipeline" /></a>
+  <a href="https://github.com/riyahref/safe-route-recommendation"><img src="./assets/card-route.svg" width="49%" alt="Safe Route: safety-ranked route recommendations" /></a>
+  <a href="https://github.com/riyahref/subreddit-vibe-check"><img src="./assets/card-vibecheck.svg" width="49%" alt="Vibe Check: subreddit sentiment dashboard" /></a>
+  <a href="https://github.com/riyahref/newphotobooth"><img src="./assets/card-vibebooth.svg" width="49%" alt="VibeBooth: in-browser photobooth" /></a>
+  <a href="https://github.com/riyahref/AI-canvas"><img src="./assets/card-aicanvas.svg" width="49%" alt="AI Canvas: hands-free gesture drawing" /></a>
+</p>
+
+<p align="right"><a href="https://github.com/riyahref?tab=repositories"><code>to all repos -&gt;</code></a></p>
+
+<img src="./assets/label-private.svg" width="100%" alt="behind the curtain" />
+
+<img src="./assets/private.svg" width="100%" alt="Private and team builds: SIH26046 clinical-trials co-pilot, SIH26055 RL smart scan, F1 race-strategy AI. Walkthrough on request." />
+
+<p align="right"><sub>private / team repos · happy to walk you through them</sub></p>
+
+<a name="toolkit"></a>
+<img src="./assets/label-toolkit.svg" width="100%" alt="toolkit" />
+
+<img src="./assets/toolkit.svg" width="100%" alt="Languages: Python, Java, TypeScript, JavaScript, SQL. AI/ML: Pandas, NumPy, XGBoost, TensorFlow, MediaPipe, Streamlit. Frontend: React, Next.js, Vite, Tailwind, Recharts, Leaflet. Backend: Node.js, Express, Socket.IO, Prisma, Postgres, MongoDB, Redis. Ship: Docker, GitHub Actions, Git, Linux." />
 
 <br/>
 
-<img src="./assets/title-about.svg" width="100%" alt="cat about.md" />
+<img src="./assets/label-trail.svg" width="100%" alt="contribution trail" />
 
-- 🎓 **AI & ML student** building practical, real-world applications, not just notebooks
-- 🌐 **Full-stack** across the MERN stack, with real-time features, maps, dashboards and computer vision
-- 🛠️ **Backend fundamentals**: REST APIs, databases, auth, queues, observability
-- ☕ **Java** for core programming and DSA, **Python** for ML and scripting
-- 🚀 Currently shipping projects that mix **AI + product thinking**
+<p align="center">
+  <img src="https://raw.githubusercontent.com/riyahref/riyahref/output/snake.svg" width="100%" alt="snake eating my contribution graph" />
+</p>
 
-<br/>
+<a name="contact"></a>
+<img src="./assets/label-contact.svg" width="100%" alt="say hi" />
 
-<img src="./assets/title-stack.svg" width="100%" alt="stack list" />
+<p align="center">
+  <a href="mailto:riyapanjwani8020@gmail.com"><img src="./assets/btn-email.svg" height="48" alt="email" /></a>&nbsp;
+  <a href="https://www.linkedin.com/in/riya-panjwani-9b1b8a357"><img src="./assets/btn-linkedin.svg" height="48" alt="linkedin" /></a>&nbsp;
+  <a href="https://github.com/riyahref"><img src="./assets/btn-github.svg" height="48" alt="github" /></a>
+</p>
 
-<div align="center">
-  <img src="https://skillicons.dev/icons?i=py,java,js,ts,html,css,react,nodejs,express,mongodb,postgres,docker,tensorflow,tailwind,vite,git,github,vscode&perline=18&theme=dark" width="100%" alt="Tech stack icons" />
-</div>
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=riyahref&label=visitors&color=474744&style=flat-square&labelColor=252525" alt="profile views" />
+</p>
 
-<div align="center">
-  <sub><code>Pandas</code> · <code>NumPy</code> · <code>XGBoost</code> · <code>Streamlit</code> · <code>MediaPipe</code> · <code>Socket.IO</code> · <code>Zustand</code> · <code>Recharts</code> · <code>Mapbox GL JS</code></sub>
-</div>
-
-<br/>
-
-<img src="./assets/title-projects.svg" width="100%" alt="projects list" />
-
-<a href="https://github.com/riyahref/f1-race-strategy-ai">
-  <img src="./assets/project-1-f1.svg" width="100%" alt="F1 Race Strategy AI" />
-</a>
-
-<a href="https://github.com/riyahref/sentinel">
-  <img src="./assets/project-2-sentinel.svg" width="100%" alt="Sentinel" />
-</a>
-
-<a href="https://github.com/riyahref/safe-route-recommendation">
-  <img src="./assets/project-3-route.svg" width="100%" alt="Safety-Aware Route Recommendation" />
-</a>
-
-<a href="https://github.com/riyahref/subreddit-vibe-check">
-  <img src="./assets/project-4-vibecheck.svg" width="100%" alt="Subreddit Vibe Check" />
-</a>
-
-<a href="https://github.com/riyahref/newphotobooth">
-  <img src="./assets/project-5-vibebooth.svg" width="100%" alt="VibeBooth" />
-</a>
-
-<a href="https://github.com/riyahref/AI-canvas">
-  <img src="./assets/project-6-aicanvas.svg" width="100%" alt="AI Canvas" />
-</a>
-
-<div align="right">
-  <a href="https://github.com/riyahref?tab=repositories"><code>$ git ls-remote --all  ->  more repos</code></a>
-</div>
-
-<br/>
-
-<img src="./assets/title-connect.svg" width="100%" alt="ping riya" />
-
-<div align="center">
-  <a href="mailto:riyapanjwani8020@gmail.com"><img src="https://img.shields.io/badge/Gmail-f38ba8?style=for-the-badge&logo=gmail&logoColor=1e1e2e" /></a>
-  <a href="https://www.linkedin.com/in/riya-panjwani-9b1b8a357"><img src="https://img.shields.io/badge/LinkedIn-89b4fa?style=for-the-badge&logo=linkedin&logoColor=1e1e2e" /></a>
-  <a href="https://github.com/riyahref"><img src="https://img.shields.io/badge/GitHub-cba6f7?style=for-the-badge&logo=github&logoColor=1e1e2e" /></a>
-  <br/><br/>
-  <img src="https://komarev.com/ghpvc/?username=riyahref&label=Profile%20Views&color=cba6f7&style=flat-square&labelColor=1e1e2e" alt="profile views" />
-</div>
-
-<img src="https://capsule-render.vercel.app/api?type=waving&height=120&section=footer&color=gradient&customColorList=12,14,18&animation=fadeIn" width="100%" alt="" />
+<img src="./assets/footer.svg" width="100%" alt="thanks for scrolling" />
